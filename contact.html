@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | AI Trip Planner</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #2b1055, #7597de);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .contact-container {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    form input, form textarea, form button {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    form input, form textarea {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    form textarea {
+      resize: none;
+      height: 120px;
+    }
+    form button {
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    form button:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="contact-container">
+    <h1>Contact Us</h1>
+    <form id="contact-form">
+      <input type="text" id="name" name="from_name" placeholder="Your Name" required>
+      <input type="email" id="email" name="reply_to" placeholder="Your Email" required>
+      <textarea id="message" name="message" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("ka_A4vXQH2OC1y8iI"); // 🔑 Replace with your Public Key
+    })();
+
+    document.getElementById("contact-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      
+      emailjs.sendForm("service_n1yskg", "template_77ts39u", this)
+        .then(() => {
+          document.getElementById("status").innerText = "Message sent successfully! ✅";
+          this.reset();
+        }, (error) => {
+          document.getElementById("status").innerText = "Failed to send message ❌";
+          console.error("Error:", error);
+        });
+    });
+  </script>
+</body>
+</html>

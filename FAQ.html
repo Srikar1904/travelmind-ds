@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FAQ | AI Trip Planner</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: rgba(0,0,0,0.5);
+      padding: 15px 30px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin: 0;
+      color: #ffd700;
+    }
+
+    nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #ffd700;
+    }
+
+    .faq-container {
+      max-width: 900px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+
+    .faq-item {
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 15px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .faq-question {
+      padding: 18px 22px;
+      cursor: pointer;
+      position: relative;
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .faq-question::after {
+      content: "+";
+      position: absolute;
+      right: 22px;
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-question::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease;
+      padding: 0 22px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+      padding: 15px 22px;
+    }
+
+    footer {
+      background: rgba(0,0,0,0.5);
+      text-align: center;
+      padding: 20px;
+      margin-top: 50px;
+    }
+
+    footer a {
+      color: #ffd700;
+      text-decoration: none;
+      margin: 0 10px;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AI Trip Planner</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="input.html">Plan Trip</a>
+    <a href="itinerary.html">Itinerary</a>
+    <a href="review.html">Reviews</a>
+    <a href="faq.html">FAQ</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<div class="faq-container">
+  <h2>❓ Frequently Asked Questions</h2>
+
+  <div class="faq-item">
+    <div class="faq-question">How does the AI Trip Planner work?</div>
+    <div class="faq-answer">
+      Our AI analyzes your mood, budget, and available time to suggest personalized travel destinations and activities, ensuring a unique experience tailored just for you.
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question">Can I customize my itinerary?</div>
+    <div class="faq-answer">
+      Yes! You can adjust destinations, add your preferences, and even swap suggestions while keeping your budget and travel time in check.
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question">Is my data safe?</div>
+    <div class="faq-answer">
+      Absolutely. We only use the details you provide (like mood, budget, and time) to generate recommendations. No personal data is stored or shared.
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question">Can I use the planner for international trips?</div>
+    <div class="faq-answer">
+      Yes! The AI works for both local and international destinations, giving you ideas across various budgets and preferences.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2025 AI Trip Planner | All rights reserved 🚀</p>
+  <p><a href="faq.html">FAQ</a> | <a href="contact.html">Contact</a> | <a href="review.html">Reviews</a></p>
+</footer>
+
+<script>
+  const faqs = document.querySelectorAll('.faq-item');
+  faqs.forEach(faq => {
+    faq.querySelector('.faq-question').addEventListener('click', () => {
+      faq.classList.toggle('active');
+    });
+  });
+</script>
+
+</body>
+</html>

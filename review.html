@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reviews — DS Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#764ba2;
+    --accent-2:#667eea;
+    --muted:#666;
+    --bg:#f6f7fb;
+    --card:#fff;
+    --danger:#e74c3c;
+    --success:#28a745;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:var(--bg);
+    color:#222;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px 24px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:white;
+  }
+  header a.home{
+    color:white;text-decoration:none;font-weight:600;background:rgba(255,255,255,0.08);padding:8px 12px;border-radius:8px;
+  }
+  header h1{ margin:0; font-size:1.1rem; font-weight:700; letter-spacing:0.2px; }
+  header .place{ font-weight:600; font-size:0.95rem; opacity:0.95; margin-left:auto; display:flex; gap:8px; align-items:center; }
+
+  .container{ max-width:1200px; margin:26px auto; padding:0 18px; }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 360px 1fr;
+    gap:22px;
+  }
+
+  /* Left column (summary & form) */
+  .panel{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 6px 22px rgba(50,50,60,0.06);
+  }
+  .stats{
+    display:flex; gap:12px; align-items:center; margin-bottom:14px;
+  }
+  .avg{
+    font-size:2.2rem; font-weight:700; color:var(--accent);
+  }
+  .sub{ color:var(--muted); font-size:0.9rem; }
+  .hist{
+    margin-top:12px;
+  }
+  .bar{
+    display:flex; align-items:center; gap:8px; margin:6px 0;
+  }
+  .bar .label{ width:28px; text-align:right; font-size:0.9rem; color:var(--muted) }
+  .bar .track{ flex:1; background:#eee; height:10px; border-radius:999px; overflow:hidden; }
+  .bar .fill{ height:100%; background:linear-gradient(90deg,var(--accent-2),var(--accent)); width:30% }
+
+  .controls{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btn{
+    border:0; padding:8px 12px; border-radius:8px; cursor:pointer;
+    background:var(--accent); color:white; font-weight:600;
+  }
+  .btn.secondary{ background:#fff; color:var(--accent); border:1px solid #eee; box-shadow:0 2px 8px rgba(0,0,0,0.04) }
+  .small{ padding:6px 10px; font-size:0.9rem; }
+
+  /* Review Form */
+  form .row{ margin-bottom:10px; }
+  label{ display:block; font-weight:600; margin-bottom:8px; color:#333; font-size:0.9rem; }
+  input[type="text"], input[type="email"], input[type="date"], textarea, select {
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid #e6e6e9; font-size:0.95rem;
+    background:white; color:#111;
+  }
+  textarea{ min-height:92px; resize:vertical; }
+  .star-input{ display:flex; gap:6px; align-items:center; }
+  .star{ font-size:22px; cursor:pointer; color:#ddd; transition:color .15s; }
+  .star.active{ color:gold; text-shadow:0 1px 2px rgba(0,0,0,0.12); }
+
+  .img-preview{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .img-preview img{ width:64px; height:64px; object-fit:cover; border-radius:8px; border:2px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,0.08); cursor:pointer; }
+
+  .meta { display:flex; gap:8px; align-items:center; margin-top:8px; color:var(--muted); font-size:0.9rem; }
+
+  /* Right column (reviews list) */
+  .toolbar{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+  .filters{ display:flex; gap:8px; align-items:center; }
+  .filters select, .filters input{ padding:8px 10px; border-radius:8px; border:1px solid #e6e6e9; background:white; }
+  .reviews{ display:flex; flex-direction:column; gap:14px; }
+  .review{
+    background:var(--card); padding:14px; border-radius:12px; box-shadow:0 6px 22px rgba(50,50,60,0.06); display:grid; grid-template-columns:56px 1fr; gap:12px;
+  }
+  .avatar{
+    width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
+  }
+  .rev-meta{ display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .name{ font-weight:700; }
+  .rating{ color:gold; font-weight:700; }
+  .rev-actions{ display:flex; gap:8px; align-items:center; }
+  .rev-actions button{ background:transparent;border:0;color:var(--muted); cursor:pointer; font-weight:600; }
+  .tag{ display:inline-block; padding:4px 8px; border-radius:999px; background:#f0f0f5; color:#444; font-size:0.85rem; margin-right:6px; margin-top:6px; }
+
+  .images-row{ display:flex; gap:8px; margin-top:8px; }
+  .images-row img{ width:84px; height:64px; object-fit:cover; border-radius:8px; cursor:pointer; }
+
+  .helpful{ display:flex; gap:8px; align-items:center; color:var(--muted); margin-top:8px; }
+
+  /* tiny helpers */
+  .muted{ color:var(--muted); font-size:0.9rem; }
+  .hidden{ display:none; }
+
+  /* modal */
+  .modal-back{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:9999; }
+  .modal{ max-width:90%; max-height:90%; background:white; border-radius:10px; overflow:auto; padding:12px; }
+  .modal img{ max-width:100%; height:auto; display:block; margin:0 auto; border-radius:8px; }
+
+  @media(max-width:920px){
+    .grid{ grid-template-columns: 1fr; }
+    header .place{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="home" href="index.html">← Home</a>
+  <h1>Trip Reviews</h1>
+  <div class="place" id="placeHeader">Loading…</div>
+</header>
+
+<main class="container">
+  <div class="grid">
+
+    <!-- LEFT: stats + form -->
+    <div>
+      <div class="panel" id="statsPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="avg" id="avgRating">—</div>
+            <div class="sub" id="countReviews">— reviews</div>
+          </div>
+          <div style="text-align:right">
+            <div class="sub">Recommend</div>
+            <div id="percentRecommend" style="font-weight:700">—</div>
+          </div>
+        </div>
+
+        <div class="hist" id="histogram"></div>
+
+        <div class="controls" style="margin-top:8px;">
+          <button class="btn small" id="exportBtn" title="Export reviews CSV">Export CSV</button>
+          <button class="btn small secondary" id="clearBtn" title="Clear all reviews">Clear all</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h3 style="margin:0 0 10px 0;">Write a review</h3>
+        <form id="reviewForm" autocomplete="off">
+          <div class="row">
+            <label>Rating</label>
+            <div class="star-input" id="starInput" aria-label="Rating (1-5)">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+              <span class="muted" id="ratingValue">0</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="revName">Your name *</label>
+            <input id="revName" type="text" placeholder="Your name" required>
+          </div>
+
+          <div class="row">
+            <label for="revEmail">Email (optional)</label>
+            <input id="revEmail" type="email" placeholder="you@example.com">
+          </div>
+
+          <div class="row">
+            <label for="revTitle">Title (short)</label>
+            <input id="revTitle" type="text" placeholder="Short headline">
+          </div>
+
+          <div class="row">
+            <label for="revText">Review *</label>
+            <textarea id="revText" placeholder="Tell others about your experience" required></textarea>
+          </div>
+
+          <div class="row" style="display:flex; gap:8px;">
+            <div style="flex:1">
+              <label for="revPros">Pros (comma separated)</label>
+              <input id="revPros" type="text" placeholder="Good views, friendly guides">
+            </div>
+            <div style="flex:1">
+              <label for="revCons">Cons (comma separated)</label>
+              <input id="revCons" type="text" placeholder="Crowded, steep roads">
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="revTags">Tags (comma separated)</label>
+            <input id="revTags" type="text" placeholder="family-friendly,photography">
+          </div>
+
+          <div class="row">
+            <label for="tripDate">Trip Date</label>
+            <input id="tripDate" type="date">
+          </div>
+
+          <div class="row">
+            <label>Recommend?</label>
+            <select id="recommend">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label>Upload images (max 3, 200KB each)</label>
+            <input id="imgInput" type="file" accept="image/*" multiple>
+            <div class="img-preview" id="imgPreview"></div>
+          </div>
+
+          <div class="row meta">
+            <div class="muted">By posting you agree to our community guidelines.</div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="submit" class="btn">Submit review</button>
+            <button type="button" id="cancelEdit" class="btn secondary hidden">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT: review list -->
+    <div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="sortSelect" title="Sort">
+              <option value="newest">Newest</option>
+              <option value="highest">Highest rating</option>
+              <option value="helpful">Most helpful</option>
+            </select>
+            <select id="ratingFilter" title="Filter rating">
+              <option value="all">All ratings</option>
+              <option value="5">5 ★</option>
+              <option value="4">4 ★ & up</option>
+              <option value="3">3 ★ & up</option>
+              <option value="2">2 ★ & up</option>
+              <option value="1">1 ★ & up</option>
+            </select>
+            <input id="searchInput" placeholder="Search reviews..." />
+          </div>
+        </div>
+        <div class="muted" id="shownCount">—</div>
+      </div>
+
+      <div class="reviews" id="reviewsList"></div>
+
+      <div style="text-align:center; margin-top:14px;">
+        <button id="loadMoreBtn" class="show-more-btn" style="display:none">Load more</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- modal for image view -->
+<div id="modal" class="hidden" aria-hidden="true"></div>
+
+<script>
+/* Advanced Review Page JS
+   - Uses URL param "place" (or "name") to tie reviews to a specific trip
+   - Saves reviews to localStorage key: reviews_{placeKey}
+   - Handles add/edit/delete, helpful votes, report flag, export CSV, and filtering/sorting
+*/
+
+// Helpers
+const qs = sel => document.querySelector(sel);
+const qsa = sel => Array.from(document.querySelectorAll(sel));
+const urlParams = new URLSearchParams(window.location.search);
+const placeParam = urlParams.get('place') || urlParams.get('name') || 'Selected Trip';
+const placeKey = `reviews_${placeParam.replace(/\s+/g,'_').toLowerCase()}`;
+
+const placeHeader = qs('#placeHeader');
+placeHeader.textContent = placeParam;
+
+// DOM refs
+const avgRatingEl = qs('#avgRating');
+const countReviewsEl = qs('#countReviews');
+const percentRecommendEl = qs('#percentRecommend');
+const histogramEl = qs('#histogram');
+const exportBtn = qs('#exportBtn');
+const clearBtn = qs('#clearBtn');
+
+const reviewForm = qs('#reviewForm');
+const starInput = qs('#starInput');
+const stars = qsa('.star');
+const ratingValueEl = qs('#ratingValue');
+const nameInput = qs('#revName');
+const emailInput = qs('#revEmail');
+const titleInput = qs('#revTitle');
+const textInput = qs('#revText');
+const prosInput = qs('#revPros');
+const consInput = qs('#revCons');
+const tagsInput = qs('#revTags');
+const dateInput = qs('#tripDate');
+const recommendSelect = qs('#recommend');
+const imgInput = qs('#imgInput');
+const imgPreview = qs('#imgPreview');
+const cancelEditBtn = qs('#cancelEdit');
+
+const sortSelect = qs('#sortSelect');
+const ratingFilter = qs('#ratingFilter');
+const searchInput = qs('#searchInput');
+const reviewsList = qs('#reviewsList');
+const shownCount = qs('#shownCount');
+const loadMoreBtn = qs('#loadMoreBtn');
+const modal = qs('#modal');
+
+let reviews = []; // in-memory
+let currentEditId = null;
+let currentPage = 0;
+const PAGE_SIZE = 5;
+
+// load reviews from localStorage
+function loadReviews(){
+  try{
+    const raw = localStorage.getItem(placeKey);
+    reviews = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    console.error('Failed loading reviews:', e);
+    reviews = [];
+  }
+}
+function saveReviews(){
+  localStorage.setItem(placeKey, JSON.stringify(reviews));
+}
+
+// star rating input logic
+let selectedRating = 0;
+stars.forEach(s => {
+  s.addEventListener('mouseenter', ()=> {
+    const v = +s.dataset.value;
+    stars.forEach(x=> x.classList.toggle('active', +x.dataset.value <= v));
+  });
+  s.addEventListener('mouseleave', ()=> {
+    stars.forEach(x=> x.classList.toggle('active', +x.dataset.value <= selectedRating));
+  });
+  s.addEventListener('click', ()=> {
+    selectedRating = +s.dataset.value;
+    ratingValueEl.textContent = selectedRating;
+    stars.forEach(x=> x.classList.toggle('active', +x.dataset.value <= selectedRating));
+  });
+});
+
+// image upload preview and read as dataURL (limit images and size)
+function handleFiles(files){
+  imgPreview.innerHTML = '';
+  const maxFiles = 3;
+  const maxSize = 200 * 1024; // 200KB each
+  const chosen = Array.from(files).slice(0, maxFiles);
+
+  const promises = chosen.map(file => new Promise((resolve, reject) => {
+    if (file.size > maxSize) {
+      reject(`"${file.name}" too large (max 200KB).`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = () => reject('Failed to read file');
+    reader.readAsDataURL(file);
+  }));
+
+  return Promise.allSettled(promises).then(results => {
+    const images = [];
+    results.forEach((res, i) => {
+      if (res.status === 'fulfilled') {
+        images.push(res.value);
+        const img = document.createElement('img');
+        img.src = res.value;
+        img.title = chosen[i].name || 'Image';
+        imgPreview.appendChild(img);
+        img.addEventListener('click', ()=> openModal(res.value));
+      } else {
+        // show toast (simple alert for now)
+        console.warn(res.reason);
+        alert(res.reason);
+      }
+    });
+    return images;
+  });
+}
+imgInput.addEventListener('change', (e) => {
+  handleFiles(e.target.files).then(imgs => {
+    // store previews temporarily on form element
+    reviewForm._images = imgs;
+  });
+});
+
+// modal image view
+function openModal(src){
+  modal.innerHTML = `<div class="modal-back"><div class="modal"><img src="${src}" alt="image"><div style="text-align:right;margin-top:8px;"><button class="btn secondary" id="closeModal">Close</button></div></div></div>`;
+  modal.classList.remove('hidden');
+  modal.querySelector('#closeModal').addEventListener('click', ()=> { modal.innerHTML=''; modal.classList.add('hidden'); });
+  modal.addEventListener('click', (e)=> { if(e.target === modal) { modal.innerHTML=''; modal.classList.add('hidden'); }});
+}
+
+// compute stats
+function computeStats(list){
+  const total = list.length;
+  if(total === 0) return {avg:0,count:0,counts:[0,0,0,0,0],percentRecommend:0};
+  const counts = [0,0,0,0,0];
+  let sum = 0;
+  let rec=0;
+  list.forEach(r => { counts[r.rating-1]++; sum += r.rating; if(r.recommend==='yes') rec++; });
+  const avg = +(sum/total).toFixed(1);
+  const percentRecommend = Math.round((rec/total)*100);
+  return {avg, total, counts, percentRecommend};
+}
+
+// render stats section
+function renderStats(){
+  const s = computeStats(reviews);
+  avgRatingEl.textContent = s.avg ? s.avg : '—';
+  countReviewsEl.textContent = `${s.total} review${s.total!==1?'s':''}`;
+  percentRecommendEl.textContent = s.total ? `${s.percentRecommend}%` : '—';
+
+  // histogram (5..1)
+  histogramEl.innerHTML = '';
+  const maxCount = Math.max(...s.counts,1);
+  for(let i=5;i>=1;i--){
+    const c = s.counts[i-1];
+    const pct = Math.round((c/maxCount)*100);
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.innerHTML = `<div class="label">${i}★</div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      <div style="width:30px;text-align:right;color:var(--muted)">${c}</div>`;
+    histogramEl.appendChild(bar);
+  }
+}
+
+// helpers for rendering a review card
+function avatarInitials(name){
+  if(!name) return 'U';
+  const parts = name.trim().split(/\s+/);
+  const initials = (parts[0][0] || '') + (parts[1]?.[0] || '');
+  return initials.toUpperCase();
+}
+function formatDate(ts){ const d = new Date(ts); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString().replace(/:\d+ /,' '); }
+
+// render reviews list with filters & pagination
+function renderReviews(resetPage=true){
+  if(resetPage) currentPage = 0;
+  const sortBy = sortSelect.value;
+  const ratingMin = ratingFilter.value;
+  const search = searchInput.value.trim().toLowerCase();
+
+  // apply rating filter
+  let list = reviews.slice();
+  if(ratingMin !== 'all'){
+    const min = parseInt(ratingMin);
+    list = list.filter(r => r.rating >= min);
+  }
+  // search in name, title, text, tags
+  if(search){
+    list = list.filter(r => (r.name||'').toLowerCase().includes(search) || (r.title||'').toLowerCase().includes(search) || (r.text||'').toLowerCase().includes(search) || (r.tags||'').toLowerCase().includes(search));
+  }
+  // sorting
+  if(sortBy === 'newest') list.sort((a,b)=> b.created - a.created);
+  else if(sortBy === 'highest') list.sort((a,b)=> b.rating - a.rating || b.created - a.created);
+  else if(sortBy === 'helpful') list.sort((a,b)=> (b.helpful||0) - (a.helpful||0));
+
+  // pagination
+  const start = currentPage * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
+  const pageItems = list.slice(0, end);
+
+  // render
+  reviewsList.innerHTML = '';
+  pageItems.forEach(r => {
+    const el = document.createElement('div'); el.className = 'review';
+    el.innerHTML = `
+      <div>
+        <div class="avatar">${avatarInitials(r.name)}</div>
+      </div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
+          <div>
+            <div class="name">${escapeHtml(r.name)}</div>
+            <div class="muted">${formatDate(r.created)} · ${r.location||''}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rating">${'★'.repeat(r.rating)}</div>
+            <div class="muted" style="font-size:0.85rem">${r.recommend==='yes'?'<span style="color:'+getComputedStyle(document.body).getPropertyValue('--success')+'">Recommended</span>':'Not recommended'}</div>
+          </div>
+        </div>
+        ${r.title?`<div style="font-weight:700;margin-top:8px">${escapeHtml(r.title)}</div>`:''}
+        <div style="margin-top:8px">${escapeHtml(r.text)}</div>
+        ${r.pros?.length?`<div style="margin-top:8px"><strong>Pros:</strong> ${escapeHtml(r.pros.join(', '))}</div>`:''}
+        ${r.cons?.length?`<div style="margin-top:6px"><strong>Cons:</strong> ${escapeHtml(r.cons.join(', '))}</div>`:''}
+        ${r.tags?.length?`<div style="margin-top:8px">${r.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>`:''}
+        ${r.images?.length?`<div class="images-row">${r.images.map(src=>`<img src="${src}" alt="img">`).join('')}</div>`:''}
+        <div class="helpful">
+          <button data-id="${r.id}" class="helpfulBtn">👍 Helpful (<span class="helpCount">${r.helpful||0}</span>)</button>
+          <div style="flex:1"></div>
+          <div class="rev-actions">
+            <button class="editBtn" data-id="${r.id}">Edit</button>
+            <button class="deleteBtn" data-id="${r.id}">Delete</button>
+            <button class="reportBtn" data-id="${r.id}">${r.reported?'Reported':'Report'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    // attach image click handlers after insertion
+    reviewsList.appendChild(el);
+  });
+
+  // show load more if there are more results
+  if(list.length > end){
+    loadMoreBtn.style.display = 'inline-block';
+    shownCount.textContent = `${Math.min(end,list.length)} / ${list.length} shown`;
+  } else {
+    loadMoreBtn.style.display = 'none';
+    shownCount.textContent = `${list.length} shown`;
+  }
+
+  // attach listeners
+  qsa('.helpfulBtn').forEach(b => b.addEventListener('click', ()=> {
+    const id = b.dataset.id; toggleHelpful(id); }));
+  qsa('.deleteBtn').forEach(b => b.addEventListener('click', ()=> {
+    const id = b.dataset.id; if(confirm('Delete this review?')) deleteReview(id);
+  }));
+  qsa('.editBtn').forEach(b => b.addEventListener('click', ()=> {
+    const id = b.dataset.id; startEdit(id);
+  }));
+  qsa('.reportBtn').forEach(b => b.addEventListener('click', ()=> {
+    const id = b.dataset.id; reportReview(id);
+  }));
+  qsa('.images-row img').forEach(img => img.addEventListener('click', ()=> openModal(img.src)));
+}
+
+// escape HTML
+function escapeHtml(s=''){
+  return s.replaceAll ? s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') : s;
+}
+
+// CRUD operations
+function addReview(data){
+  data.id = 'r_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  data.created = Date.now();
+  data.helpful = 0;
+  data.reported = false;
+  reviews.push(data);
+  saveReviews();
+  renderStats(); renderReviews(true);
+}
+function updateReview(id, newData){
+  const idx = reviews.findIndex(r=> r.id===id); if(idx<0) return;
+  reviews[idx] = {...reviews[idx], ...newData};
+  saveReviews();
+  renderStats(); renderReviews(true);
+}
+function deleteReview(id){
+  reviews = reviews.filter(r=> r.id !== id);
+  saveReviews();
+  renderStats(); renderReviews(true);
+}
+function toggleHelpful(id){
+  const r = reviews.find(x=> x.id===id);
+  if(!r) return;
+  r.helpful = (r.helpful||0) + 1;
+  saveReviews(); renderReviews(false); renderStats();
+}
+function reportReview(id){
+  const r = reviews.find(x=> x.id===id);
+  if(!r) return;
+  r.reported = true;
+  saveReviews(); renderReviews(false);
+  alert('Thanks — review reported for moderation.');
+}
+
+// editing flow
+function startEdit(id){
+  const r = reviews.find(x=> x.id===id);
+  if(!r) return;
+  currentEditId = id;
+  // populate form
+  selectedRating = r.rating; ratingValueEl.textContent = selectedRating;
+  stars.forEach(x=> x.classList.toggle('active', +x.dataset.value <= selectedRating));
+  nameInput.value = r.name || '';
+  emailInput.value = r.email || '';
+  titleInput.value = r.title || '';
+  textInput.value = r.text || '';
+  prosInput.value = r.pros ? r.pros.join(', ') : '';
+  consInput.value = r.cons ? r.cons.join(', ') : '';
+  tagsInput.value = r.tags ? r.tags.join(', ') : '';
+  dateInput.value = r.tripDate || '';
+  recommendSelect.value = r.recommend || 'yes';
+  // load images previews
+  imgPreview.innerHTML = '';
+  reviewForm._images = r.images ? r.images.slice() : [];
+  (reviewForm._images||[]).forEach(src=>{
+    const img = document.createElement('img'); img.src = src; img.addEventListener('click', ()=> openModal(src)); imgPreview.appendChild(img);
+  });
+  cancelEditBtn.classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+cancelEditBtn.addEventListener('click', ()=>{
+  clearForm();
+});
+
+// clear form
+function clearForm(){
+  currentEditId = null;
+  selectedRating = 0; ratingValueEl.textContent = 0; stars.forEach(x=> x.classList.remove('active'));
+  reviewForm.reset(); reviewForm._images = []; imgPreview.innerHTML = ''; cancelEditBtn.classList.add('hidden');
+}
+
+// form submit
+reviewForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const rating = selectedRating;
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  const title = titleInput.value.trim();
+  const text = textInput.value.trim();
+  const pros = prosInput.value.split(',').map(s=> s.trim()).filter(Boolean);
+  const cons = consInput.value.split(',').map(s=> s.trim()).filter(Boolean);
+  const tags = tagsInput.value.split(',').map(s=> s.trim()).filter(Boolean);
+  const tripDate = dateInput.value || '';
+  const recommend = recommendSelect.value;
+
+  if(!rating){ alert('Please select a rating.'); return; }
+  if(!name){ alert('Please enter your name.'); return; }
+  if(!text){ alert('Please write a review.'); return; }
+
+  // images already loaded to reviewForm._images via handleFiles
+  const images = reviewForm._images ? reviewForm._images.slice(0,3) : [];
+
+  const payload = { rating, name, email, title, text, pros, cons, tags, tripDate, recommend, images };
+
+  if(currentEditId){
+    updateReview(currentEditId, payload);
+    alert('Review updated.');
+  } else {
+    addReview(payload);
+    alert('Thanks — your review was posted.');
+  }
+  clearForm();
+});
+
+// sorting/filter/search handlers
+[sortSelect, ratingFilter, searchInput].forEach(el => el.addEventListener('input', ()=> renderReviews(true)));
+loadMoreBtn.addEventListener('click', ()=> { currentPage++; renderReviews(false); });
+
+// export CSV
+exportBtn.addEventListener('click', ()=>{
+  if(reviews.length===0){ alert('No reviews to export.'); return; }
+  const rows = [['id','name','email','rating','title','text','pros','cons','tags','tripDate','recommend','created','helpful','reported']];
+  reviews.forEach(r=>{
+    rows.push([
+      r.id, r.name, r.email, r.rating, r.title, r.text.replace(/\n/g,' '), (r.pros||[]).join('|'), (r.cons||[]).join('|'),
+      (r.tags||[]).join('|'), r.tripDate, r.recommend, r.created, r.helpful||0, r.reported?1:0
+    ]);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `${placeParam.replace(/\s+/g,'_')}_reviews.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// clear reviews
+clearBtn.addEventListener('click', ()=>{
+  if(!confirm('Clear ALL reviews for this place? This cannot be undone.')) return;
+  reviews = []; saveReviews(); renderStats(); renderReviews(true); alert('All reviews cleared.');
+});
+
+// small utilities
+function seedDemoDataIfEmpty(){
+  if(reviews.length>0) return;
+  const demo = [
+    { name:'Asha', email:'asha@example.com', rating:5, title:'Stunning views', text:'An amazing trip with friendly guides.', pros:['views','guides'], cons:[], tags:['photography'], images:[], tripDate:'2024-12-05', recommend:'yes', created:Date.now()-86400000*8, helpful:3, reported:false },
+    { name:'Ravi', email:'ravi@example.com', rating:4, title:'Fun & active', text:'Great for adventure lovers. A bit crowded.', pros:['adventure'], cons:['crowded'], tags:['adventure'], images:[], tripDate:'2025-01-20', recommend:'yes', created:Date.now()-86400000*4, helpful:1, reported:false },
+    { name:'Leena', email:'leena@example.com', rating:3, title:'Okay', text:'Nice place but expect long drives.', pros:[], cons:['long drives'], tags:['nature'], images:[], tripDate:'2024-11-02', recommend:'no', created:Date.now()-86400000*2, helpful:0, reported:false }
+  ];
+  demo.forEach(d => { d.id = 'demo_'+Math.random().toString(36).slice(2); reviews.push(d); });
+  saveReviews();
+}
+
+// init
+loadReviews();
+seedDemoDataIfEmpty();
+renderStats();
+renderReviews(true);
+
+/* show place-specific hint in header */
+placeHeader.textContent = `Reviews for: ${placeParam}`;
+
+/* helper to show long lists progressively */
+function showAllIfMany(){
+  if(reviews.length > PAGE_SIZE) loadMoreBtn.style.display = 'inline-block';
+}
+showAllIfMany();
+
+// utility: convert newline to <br> if needed (we used escape)
+</script>
+
+</body>
+</html>

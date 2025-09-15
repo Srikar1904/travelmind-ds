@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trip Planner | Itinerary</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Poppins', sans-serif; margin:0; padding:0; background:#f2f2f2; }
+  h1 { text-align:center; margin:40px 0; color:#764ba2; }
+  .results { max-width:1200px; margin:30px auto; display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+
+  /* Main destination cards */
+  .card { 
+    position:relative; 
+    background:#fff; 
+    padding:20px; 
+    border-radius:15px; 
+    box-shadow:0 10px 20px rgba(0,0,0,0.1); 
+    width:320px; 
+    transition: transform 0.3s; 
+    overflow:hidden; 
+    cursor:pointer; 
+  }
+  .card:hover { transform: translateY(-5px); }
+  .card img { width:100%; height:150px; border-radius:10px; object-fit:cover; margin-bottom:10px; }
+  .activities { margin-top:10px; }
+  .activities div { margin-bottom:8px; text-align:left; }
+  .activities img { width:40px; height:40px; border-radius:5px; object-fit:cover; margin-right:8px; vertical-align:middle; }
+  .map-link { margin-top:10px; display:block; text-decoration:none; color:#fff; background:#667eea; padding:8px 12px; border-radius:8px; text-align:center; transition: all 0.3s; }
+  .map-link:hover { background:#764ba2; }
+  .info { margin-top:10px; font-size:0.9rem; color:#444; }
+
+  /* Small suggestion cards */
+  .small-card {
+    position:relative;
+    background:#fff;
+    padding:12px;
+    border-radius:12px;
+    box-shadow:0 5px 12px rgba(0,0,0,0.1);
+    width:240px;
+    transition: transform 0.3s, opacity 0.4s ease;
+    cursor:pointer;
+    font-size:0.85rem;
+    opacity:0;
+    animation:fadeInUp 0.6s forwards;
+  }
+  .small-card:hover { transform: translateY(-4px); }
+  .small-card img { width:100%; height:100px; border-radius:8px; object-fit:cover; margin-bottom:8px; }
+
+  /* Fade-in animation */
+  @keyframes fadeInUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* Button styles */
+  #moreBtn {
+    padding:10px 18px; 
+    background:#764ba2; 
+    color:#fff; 
+    border:none; 
+    border-radius:8px; 
+    cursor:pointer; 
+    font-size:1rem; 
+    transition:0.3s;
+  }
+  #moreBtn:hover { background:#667eea; }
+
+  /* Modal styles */
+  .modal {
+    display:none;
+    position:fixed;
+    z-index:10000;
+    left:0; top:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+    animation:fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+  .modal-content {
+    background:#fff;
+    padding:30px 25px;
+    border-radius:15px;
+    max-width:400px;
+    text-align:center;
+    box-shadow:0 15px 40px rgba(0,0,0,0.3);
+    position:relative;
+    animation:popIn 0.4s ease;
+  }
+  @keyframes popIn { 0% {transform:scale(0.5);} 100% {transform:scale(1);} }
+
+  .modal-content h3 { margin-bottom:15px; color:#764ba2; }
+  .modal-content p { margin-bottom:20px; font-size:1rem; color:#333; }
+  .close-btn {
+    position:absolute;
+    top:10px; right:15px;
+    background:transparent;
+    border:none;
+    font-size:1.2rem;
+    cursor:pointer;
+    color:#764ba2;
+    font-weight:600;
+  }
+  .close-btn:hover { color:#ff758c; }
+</style>
+</head>
+<body>
+
+<h1>Your Trip Suggestions</h1>
+<div class="results" id="results"></div>
+<div class="results" id="extraResults"></div>
+<div style="text-align:center; margin:30px 0;">
+  <button id="moreBtn">More Suggestions</button>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeModal">&times;</button>
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+  </div>
+</div>
+
+<script>
+// Get user inputs
+const urlParams = new URLSearchParams(window.location.search);
+const mood = (urlParams.get('mood') || 'adventure').toLowerCase();
+const budget = parseInt(urlParams.get('budget')) || 10000;
+const currency = urlParams.get('currency') || "INR";
+const dailyTime = urlParams.get('daily_time') || "8";
+let currentLocation = "Your Location";
+
+// Destination database
+const destinations = [
+  {name:"Manali", mood:"adventure", cost:8000, image:"https://tse2.mm.bing.net/th/id/OIP.6sDr1kaXw60qN4b7XxgX9AHaDb?pid=Api&P=0&h=180", info:"Best season: Oct–Feb ❄️ | Known for: Snow, skiing, and Solang Valley | Special: Apple orchards & hot springs", activities:[{name:"Trekking", image:"https://wallpaperaccess.com/full/263967.jpg"}]},
+  {name:"Rishikesh", mood:"adventure", cost:7000, image:"https://tse2.mm.bing.net/th/id/OIP.QIGq4j4OVAslirtOio-D6gHaD3?pid=Api&P=0&h=180", info:"Best season: Mar–May 🌞 | Known for: Yoga capital, river rafting, camping | Special: Ganga Aarti at Triveni Ghat", activities:[{name:"River Rafting", image:"https://tse4.mm.bing.net/th/id/OIP.vFffROOWFdV-mudjLxfg6wHaEK?pid=Api&P=0&h=180"}]},
+  {name:"Leh Ladakh", mood:"adventure", cost:12000, image:"https://tse1.mm.bing.net/th/id/OIP.FG_6kHXTg86KUK1pQTdw3gHaC6?pid=Api&P=0&h=180", info:"Best season: Jun–Sep 🏍️ | Known for: Pangong Lake, monasteries | Special: Bike trip on Khardung La (highest motorable pass)", activities:[{name:"Bike Trip", image:"https://tse3.mm.bing.net/th/id/OIP.JiCmT_LFhYpyovC3wy4KegHaE8?pid=Api&P=0&h=180"}]},
+  {name:"Goa", mood:"relax", cost:6000, image:"https://tse1.mm.bing.net/th/id/OIP.MX0EQvYRZhlC1IdskeB77wHaEo?pid=Api&P=0&h=180", info:"Best season: Nov–Feb 🌴 | Known for: Beaches, nightlife, water sports | Special: Goan seafood & Portuguese forts", activities:[{name:"Beach Resort", image:"https://tse1.mm.bing.net/th/id/OIP.MX0EQvYRZhlC1IdskeB77wHaEo?pid=Api&P=0&h=180"}]},
+  {name:"Alleppey", mood:"relax", cost:5000, image:"https://tse2.mm.bing.net/th/id/OIP.TlfczdrZ47Tu7B5GOEJYvAHaDh?pid=Api&P=0&h=180", info:"Best season: Oct–Mar 🌊 | Known for: Backwaters, houseboats | Special: Kerala cuisine & tranquil rivers", activities:[{name:"Houseboat Cruise", image:"https://tse1.mm.bing.net/th/id/OIP.p3ewWjHUOfqM3L44CW6H_QHaEK?pid=Api&P=0&h=180"}]},
+  {name:"Pondicherry", mood:"relax", cost:5500, image:"https://tse2.mm.bing.net/th/id/OIP.m8islYVlZRIKn0opAEFApAHaC6?pid=Api&P=0&h=180", info:"Best season: Oct–Feb 🌴 | Known for: French Quarter, beaches | Special: Cafes, serene promenades", activities:[{name:"Beach Stroll", image:"https://tse1.mm.bing.net/th/id/OIP.dhF7Z5swJ66Wk7faRMWNiQHaE8?pid=Api&P=0&h=180"}]},
+  {name:"Jaipur", mood:"culture", cost:4000, image:"https://tse1.mm.bing.net/th/id/OIP.kCwt1dXAWm2Vblv0PPy1gwHaE7?pid=Api&P=0&h=180", info:"Best season: Oct–Mar 🕌 | Known for: Amber Fort, Hawa Mahal | Special: Rajasthani food & handicrafts", activities:[{name:"Heritage Walk", image:"https://tse3.mm.bing.net/th/id/OIP.v2YBWQxf5zeYrZJTB-eIgQHaDD?pid=Api&P=0&h=180"}]},
+  {name:"Varanasi", mood:"culture", cost:4500, image:"https://tse2.mm.bing.net/th/id/OIP.4vczHYikRKBhf8YZrmZHpwHaEK?pid=Api&P=0&h=180", info:"Best season: Oct–Mar 🛕 | Known for: Ghats, Ganga Aarti | Special: Spiritual rituals & local food", activities:[{name:"Ganga Aarti", image:"https://tse3.mm.bing.net/th/id/OIP.2NW3uvlRpR9sLlH388KeeAHaFW?pid=Api&P=0&h=180"}]},
+  {name:"Mysore", mood:"culture", cost:4000, image:"https://tse2.mm.bing.net/th/id/OIP.tVq3va6ki7civWf0ZT3t9wHaDv?pid=Api&P=0&h=180", info:"Best season: Oct–Mar 🏰 | Known for: Mysore Palace, Dasara festival | Special: Sandalwood & silk", activities:[{name:"Palace Tour", image:"https://tse1.mm.bing.net/th/id/OIP.P-BfhrkpfTqLuohaEnCOvQHaE8?pid=Api&P=0&h=180"}]},
+  {name:"Coorg", mood:"nature", cost:5500, image:"https://tse3.mm.bing.net/th/id/OIP.9NzICbiY2KiDUW246xNebgHaE7?pid=Api&P=0&h=180", info:"Best season: Sep–Mar 🌿 | Known for: Coffee plantations, Abbey Falls | Special: Authentic Kodava cuisine", activities:[{name:"Forest Hiking", image:"https://tse3.mm.bing.net/th/id/OIP.9NzICbiY2KiDUW246xNebgHaE7?pid=Api&P=0&h=180"}]},
+  {name:"Shimla", mood:"nature", cost:5000, image:"https://tse2.mm.bing.net/th/id/OIP.V-j3HzE7dVkKoO93OIVZuAHaEK?pid=Api&P=0&h=180", info:"Best season: Mar–Jun 🌲 | Known for: Hills, Mall Road | Special: Snow-capped views & trekking", activities:[{name:"Mountain Trek", image:"https://tse2.mm.bing.net/th/id/OIP.T7Gn0BPca1_V483Wg_OBtQHaEK?pid=Api&P=0&h=180"}]},
+  {name:"Manali (Nature)", mood:"nature", cost:6000, image:"https://tse2.mm.bing.net/th/id/OIP.zCy83ag7n6Ls-3NhVUH08QHaE8?pid=Api&P=0&h=180", info:"Best season: Oct–Mar 🏔️ | Known for: Solang Valley, Rohtang Pass | Special: Adventure sports & scenic landscapes", activities:[{name:"River Rafting", image:"https://tse2.mm.bing.net/th/id/OIP.EZPnScUgbcBYX_XDFYRYygHaE9?pid=Api&P=0&h=180"}]}
+];
+
+const resultsDiv = document.getElementById('results');
+const extraResultsDiv = document.getElementById('extraResults');
+const moreBtn = document.getElementById('moreBtn');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = document.getElementById('modalText');
+const closeModal = document.getElementById('closeModal');
+
+// Filter
+let filtered = destinations.filter(dest => dest.mood === mood && dest.cost <= budget);
+if(filtered.length === 0) filtered = destinations.filter(dest => dest.mood === mood);
+
+// Shuffle
+filtered = filtered.sort(() => Math.random() - 0.5);
+const mainPlaces = filtered.slice(0,3);
+let extraPlaces = filtered.slice(3);
+
+// Render main big cards
+mainPlaces.forEach(dest => {
+  const card = document.createElement('div');
+  card.classList.add('card');
+  let activitiesHTML = '<div class="activities">';
+  dest.activities.forEach(act => {
+    activitiesHTML += `<div><img src="${act.image}" alt="${act.name}">${act.name}</div>`;
+  });
+  activitiesHTML += '</div>';
+
+  const mapsURL = `https://www.google.com/maps/dir/${encodeURIComponent(currentLocation)}/${encodeURIComponent(dest.name)}`;
+
+  card.innerHTML = `
+    <img src="${dest.image}" alt="${dest.name}">
+    <h3>${dest.name}</h3>
+    <p>Mood: ${dest.mood}</p>
+    <p>Estimated Cost: ${currency} ${dest.cost}</p>
+    <p>Daily Time Available: ${dailyTime} hours</p>
+    <div class="info"><b>Info:</b> ${dest.info}</div>
+    ${activitiesHTML}
+    <a href="${mapsURL}" target="_blank" class="map-link">View Route from ${currentLocation}</a>
+  `;
+
+  card.addEventListener('click', () => {
+    modalTitle.textContent = `${dest.name} Bookings`;
+    modalText.textContent = `Bookings for hotels, restaurants, and activities in ${dest.name} are coming soon!`;
+    modal.style.display = 'flex';
+  });
+
+  resultsDiv.appendChild(card);
+});
+
+// Function to render small cards
+function renderSmallCards(count=2) {
+  const batch = extraPlaces.splice(0, count);
+  batch.forEach(dest => {
+    const smallCard = document.createElement('div');
+    smallCard.classList.add('small-card');
+
+    smallCard.innerHTML = `
+      <img src="${dest.image}" alt="${dest.name}">
+      <h4>${dest.name}</h4>
+      <p>${dest.info}</p>
+    `;
+
+    smallCard.addEventListener('click', () => {
+      modalTitle.textContent = `${dest.name} Bookings`;
+      modalText.textContent = `Bookings for hotels, restaurants, and activities in ${dest.name} are coming soon!`;
+      modal.style.display = 'flex';
+    });
+
+    extraResultsDiv.appendChild(smallCard);
+  });
+
+  if(extraPlaces.length === 0) {
+    moreBtn.style.display = "none"; // hide button when no more
+  }
+}
+
+// Show first 2 extras
+renderSmallCards(2);
+
+// Button click → load 3 more
+moreBtn.addEventListener('click', () => renderSmallCards(3));
+
+// Close modal
+closeModal.addEventListener('click', () => modal.style.display='none');
+window.addEventListener('click', e => { if(e.target === modal) modal.style.display='none'; });
+</script>
+
+</body>
+</html>

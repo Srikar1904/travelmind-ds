@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DS Trip Planner | Start Your Journey</title>
+
+  <style>
+    /* Reset */
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80") no-repeat center center/cover;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Overlay for better text visibility */
+    body::before {
+      content: "";
+      position: absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(2px);
+      z-index:0;
+    }
+
+    /* Header with logo */
+    header {
+      position: fixed;
+      top: 20px; left: 20px;
+      z-index: 1000;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    header img {
+      height: 55px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+    }
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color:#ffd700;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.6);
+    }
+
+    /* Floating glassy form box */
+    .form-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.12);
+      padding: 40px 50px;
+      border-radius: 20px;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.5);
+      backdrop-filter: blur(15px);
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(30px);}
+      to { opacity:1; transform: translateY(0);}
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffd700;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 6px;
+      font-weight: 600;
+      color: #eee;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input::placeholder {
+      color: #ccc;
+    }
+
+    input:focus,
+    select:focus {
+      background-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 15px #ffd70080;
+      transform: scale(1.02);
+    }
+
+    button {
+      margin-top: 30px;
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ff7eb3, #ff758c, #ffd700);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #ffd700, #ff7eb3);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 25px rgba(255, 118, 177, 0.8);
+    }
+
+    /* Decorative travel icons floating */
+    .floating-icons {
+      position: absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      z-index:1;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .icon {
+      position:absolute;
+      font-size:2rem;
+      opacity:0.15;
+      animation: float 15s linear infinite;
+      color:#fff;
+    }
+    @keyframes float {
+      from { transform: translateY(100vh) rotate(0deg);}
+      to { transform: translateY(-120vh) rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html">
+      <img src="logo.png" alt="DS Trip Planner Logo">
+    </a>
+    <h1>DS Trip Planner</h1>
+  </header>
+
+  <div class="form-box">
+    <h2>Plan Your Next Adventure 🌍</h2>
+
+    <form id="tripForm">
+      <label for="mood">Your Travel Mood / Theme</label>
+      <input id="mood" name="mood" type="text" required placeholder="e.g. Nature escape, Spiritual journey, Photography trip" />
+
+      <label for="currency">Currency</label>
+      <select id="currency" name="currency" required>
+        <option value="USD">$ - USD</option>
+        <option value="EUR">€ - EUR</option>
+        <option value="GBP">£ - GBP</option>
+        <option value="INR" selected>₹ - INR</option>
+        <option value="JPY">¥ - JPY</option>
+      </select>
+
+      <label for="budget">Budget Amount</label>
+      <input id="budget" name="budget" type="number" required placeholder="Total budget" />
+
+      <label for="daily_time">Daily Available Time (hours)</label>
+      <input id="daily_time" name="daily_time" type="number" step="0.5" required placeholder="Hours per day for activities" />
+
+      <button type="submit">Generate Itinerary 🚀</button>
+    </form>
+  </div>
+
+  <!-- Floating icons -->
+  <div class="floating-icons">
+    <div class="icon" style="left:10%; animation-duration:18s;">✈️</div>
+    <div class="icon" style="left:25%; animation-duration:22s;">🗺️</div>
+    <div class="icon" style="left:45%; animation-duration:16s;">🏝️</div>
+    <div class="icon" style="left:65%; animation-duration:20s;">🏔️</div>
+    <div class="icon" style="left:80%; animation-duration:19s;">🚞</div>
+  </div>
+
+  <script>
+    document.getElementById("tripForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const mood = document.getElementById("mood").value;
+      const budget = document.getElementById("budget").value;
+      const currency = document.getElementById("currency").value;
+      const dailyTime = document.getElementById("daily_time").value;
+
+      const url = `itinerary.html?mood=${encodeURIComponent(mood)}&budget=${encodeURIComponent(budget)}&currency=${encodeURIComponent(currency)}&daily_time=${encodeURIComponent(dailyTime)}`;
+      window.location.href = url;
+    });
+  </script>
+
+</body>
+</html>

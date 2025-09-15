@@ -1,0 +1,98 @@
+/* Container styling */
+body {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #f0f0f5;
+  margin: 0;
+  padding: 2rem;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.container {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2rem 3rem;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  max-width: 420px;
+  width: 100%;
+  backdrop-filter: blur(10px);
+}
+
+/* Label styling */
+label {
+  display: block;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #e0e0eb;
+  cursor: pointer;
+}
+
+/* Select and input styling */
+input[type="number"],
+select {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #f0f0f5;
+  font-size: 1rem;
+  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.2);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  outline-offset: 2px;
+  outline-color: transparent;
+  outline-style: solid;
+}
+
+input[type="number"]:focus,
+select:focus {
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 8px 2px #a78bfa;
+  outline-color: #a78bfa;
+}
+
+/* Placeholder styling */
+input::placeholder {
+  color: #d3d3e8;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+/* Hover effect */
+input[type="number"]:hover,
+select:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Smooth transition on label color on input focus */
+input[type="number"]:focus + label,
+select:focus + label {
+  color: #a78bfa;
+  transition: color 0.3s ease;
+}
+
+/* Special effect: subtle floating animation on container */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.container {
+  animation: float 8s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  .container {
+    padding: 1.5rem 2rem;
+    max-width: 90vw;
+  }
+}

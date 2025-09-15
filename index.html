@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trip Planner | Adventure Style</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Poppins', sans-serif; background:#f2f2f2; scroll-behavior:smooth; overflow-x:hidden; }
+
+  /* Header Logo */
+  header { position: fixed; top: 20px; left: 20px; z-index: 1000; }
+  header img { height: 60px; transition: transform 0.3s; }
+  header img:hover { transform: scale(1.1); }
+
+  /* Top Navigation */
+  .top-nav { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+  .top-nav ul { list-style: none; display: flex; gap: 25px; }
+  .top-nav ul li a {
+    text-decoration: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(255,255,255,0.3);
+  }
+  .top-nav ul li a:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+
+  /* Hero Section */
+  .hero {
+    position: relative;
+    color: #fff;
+    text-align: center;
+    padding: 120px 20px 80px 20px;
+    background: linear-gradient(270deg, #667eea, #764ba2, #ff758c);
+    background-size: 600% 600%;
+    animation: gradientBG 15s ease infinite;
+    overflow: hidden;
+  }
+  @keyframes gradientBG { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size:3rem; margin-bottom:20px; text-shadow: 2px 2px 12px rgba(0,0,0,0.5); }
+  .hero p { font-size:1.3rem; margin-bottom:40px; max-width:700px; margin-left:auto; margin-right:auto; text-shadow: 1px 1px 8px rgba(0,0,0,0.3); }
+
+  /* Floating AI Icons */
+  .floating-icons i {
+    position:absolute;
+    color:rgba(255,255,255,0.6);
+    font-size:2rem;
+    animation: floatIcons 6s infinite;
+  }
+  @keyframes floatIcons { 0% {transform: translateY(0px) rotate(0deg);} 50% {transform: translateY(-20px) rotate(20deg);} 100% {transform: translateY(0px) rotate(0deg);} }
+
+  /* Start Planning Button */
+  .btn {
+    padding: 18px 50px;
+    font-size:1.3rem;
+    border-radius:50px;
+    border:none;
+    cursor:pointer;
+    font-weight:600;
+    background: linear-gradient(45deg, #ff758c, #ff7eb3, #ffdd57);
+    background-size: 300% 300%;
+    color: #fff;
+    transition: all 0.4s ease;
+    animation: gradientShift 6s ease infinite, pulse 2s infinite;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover { transform: scale(1.12); box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+  @keyframes gradientShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+  @keyframes pulse { 0%{transform: scale(1);} 50%{transform: scale(1.05);} 100%{transform: scale(1);} }
+
+  /* Features & Services */
+  .features, .services .service-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; padding:50px 20px; }
+  .card, .service-card {
+    background:#fff;
+    color:#333;
+    border-radius:20px;
+    padding:35px 25px;
+    width:280px;
+    box-shadow:0 15px 30px rgba(0,0,0,0.15);
+    text-align:center;
+    transition: transform 0.4s, box-shadow 0.4s, filter 0.4s;
+    opacity:0;
+    transform: translateY(50px);
+  }
+  .card.visible, .service-card.visible { opacity:1; transform: translateY(0); }
+  .card:hover, .service-card:hover { transform: translateY(-15px) scale(1.03); box-shadow:0 30px 60px rgba(0,0,0,0.25); filter: drop-shadow(0 0 10px #764ba2); }
+  .card h3, .service-card h3 { margin-bottom:15px; font-size:1.4rem; }
+  .card p, .service-card p { font-size:1rem; line-height:1.6; }
+  .service-card i { font-size:2.5rem; margin-bottom:15px; color:#764ba2; }
+
+  /* Sections */
+  section#about, section#contact { padding:80px 20px; max-width:900px; margin:auto; }
+  section#about h2, section#contact h2 { font-family:'Playfair Display', serif; text-align:center; margin-bottom:40px; font-size:2.3rem; }
+  .services h2 { text-align:center; width:100%; margin-bottom:40px; font-family:'Playfair Display', serif; font-size:2.5rem; }
+  section#about p, section#contact p { text-align:center; font-size:1.15rem; line-height:1.7; }
+
+  /* Footer */
+  footer { text-align:center; padding:25px; font-size:0.95rem; background:#764ba2; color:#fff; box-shadow:0 -5px 20px rgba(0,0,0,0.2); }
+
+  /* Corner Label */
+  .corner-label { position: fixed; bottom:20px; right:20px; background:rgba(0,0,0,0.6); color:#fff; padding:10px 18px; font-size:14px; border-radius:10px; font-weight:500; box-shadow:0 4px 12px rgba(0,0,0,0.5); backdrop-filter:blur(4px); }
+
+  @media(max-width:768px){
+    .hero h1{ font-size:2.2rem; }
+    .hero p{ font-size:1.05rem; }
+    .card, .service-card{ width:90%; }
+    .top-nav ul { flex-direction: column; gap:12px; background: rgba(0,0,0,0.3); padding:12px; border-radius:12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="AI Trip Planner Logo">
+</header>
+
+<nav class="top-nav">
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="FAQ.html">FAQ</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <h1>Your AI Trip Planner</h1>
+  <p>Plan your perfect journey with AI suggestions based on your mood, budget, and location. Adventure awaits!</p>
+  <a href="input.html"><button class="btn">✨ Start Planning ✨</button></a>
+
+  <!-- Floating AI icons -->
+  <div class="floating-icons">
+    <i class="fas fa-robot" style="top:30px; left:10%; animation-duration:5s;"></i>
+    <i class="fas fa-map-marked-alt" style="top:60px; left:70%; animation-duration:6s;"></i>
+    <i class="fas fa-bolt" style="top:100px; left:40%; animation-duration:4s;"></i>
+  </div>
+</section>
+
+<section class="features">
+  <div class="card"><h3>Personalized Itineraries</h3><p>AI generates trips customized to your mood & budget. 🧭</p></div>
+  <div class="card"><h3>Discover Destinations</h3><p>Explore attractions & hidden gems near you. 🌄</p></div>
+  <div class="card"><h3>Save Time & Money</h3><p>Optimize trips with smart cost-saving suggestions. 💰</p></div>
+</section>
+
+<section class="services" id="services">
+  <h2>Our Services</h2>
+  <div class="service-cards">
+    <div class="service-card"><i class="fas fa-robot"></i><h3>AI Recommendations</h3><p>Get the best destinations & activities suggested by AI.</p></div>
+    <div class="service-card"><i class="fas fa-wallet"></i><h3>Budget Optimization</h3><p>Plan trips that match your budget intelligently.</p></div>
+    <div class="service-card"><i class="fas fa-calendar-alt"></i><h3>Multi-Day Itineraries</h3><p>Create personalized 1-day to week-long trips.</p></div>
+    <div class="service-card"><i class="fas fa-bolt"></i><h3>Real-Time Updates</h3><p>Receive live updates about weather, events & travel info.</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About Us</h2>
+  <p>AI Trip Planner helps travelers plan personalized trips based on mood, budget, and location. Our AI ensures a seamless adventure from start to finish.</p>
+</section>
+
+<section id="contact">
+  <h2>Contact Us</h2>
+  <p>Email: support@aitripplanner.com <br> Phone: +91 9876543210 <br> Address: 123 Adventure Street, Travel City, India</p>
+</section>
+
+<div class="corner-label">Created by:- Srikar & Dhanush </div>
+
+<footer>&copy; 2025 AI Trip Planner | Built with 💡 & ☕</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add('visible'); } });
+}, {threshold:0.3});
+document.querySelectorAll('.card, .service-card').forEach(el=>observer.observe(el));
+</script>
+
+</body>
+</html>
