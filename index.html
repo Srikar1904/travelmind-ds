@@ -46,6 +46,23 @@
     overflow: hidden;
   }
   @keyframes gradientBG { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+
+  /* Welcome Text */
+  .welcome-text {
+    font-size:2.2rem;
+    font-weight:700;
+    margin-bottom:15px;
+    background: linear-gradient(45deg, #ffdd57, #ff758c, #667eea);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(255,255,255,0.4);
+    animation: glow 2s infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 15px rgba(255,255,255,0.4); }
+    to { text-shadow: 0 0 30px rgba(255,255,255,0.9); }
+  }
+
   .hero h1 { font-family: 'Playfair Display', serif; font-size:3rem; margin-bottom:20px; text-shadow: 2px 2px 12px rgba(0,0,0,0.5); }
   .hero p { font-size:1.3rem; margin-bottom:40px; max-width:700px; margin-left:auto; margin-right:auto; text-shadow: 1px 1px 8px rgba(0,0,0,0.3); }
 
@@ -136,6 +153,9 @@
 </nav>
 
 <section class="hero" id="home">
+  <!-- 👇 New welcome text -->
+  <div class="welcome-text">🌍 Welcome to TravelMind ✈️</div>
+
   <h1>Your AI Trip Planner</h1>
   <p>Plan your perfect journey with AI suggestions based on your mood, budget, and location. Adventure awaits!</p>
   <a href="input.html"><button class="btn">✨ Start Planning ✨</button></a>
